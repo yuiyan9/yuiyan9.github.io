@@ -1,0 +1,694 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>関西謎解き団体名当てゲーム 公開版</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@600;800&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        --bg: #edeae2;
+        --bg-deep: #e2ddd0;
+        --card: #fffdf6;
+        --card-locked: #f3efe4;
+        --ink: #20242e;
+        --ink-soft: #5a5f6d;
+        --line: #d8d2c2;
+        --accent: #bc3524;
+        --accent-ink: #ffffff;
+        --accent-soft: #f7e3de;
+        --gold: #a07d1e;
+        --chip-bg: #fffdf6;
+        --chip-line: #c9c2ae;
+        --x-bg: #101014;
+        --x-ink: #ffffff;
+        --shadow: 0 2px 10px rgba(32, 36, 46, 0.10);
+        --stamp: #bc3524;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #14161d;
+          --bg-deep: #0f1117;
+          --card: #1f232e;
+          --card-locked: #1a1e27;
+          --ink: #ece9df;
+          --ink-soft: #a6abba;
+          --line: #343a49;
+          --accent: #e05743;
+          --accent-ink: #ffffff;
+          --accent-soft: #3a2320;
+          --gold: #d3ab4a;
+          --chip-bg: #232833;
+          --chip-line: #414959;
+          --x-bg: #f2f2f2;
+          --x-ink: #101014;
+          --shadow: 0 2px 12px rgba(0, 0, 0, 0.45);
+          --stamp: #e05743;
+        }
+      }
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        background:
+          radial-gradient(1200px 500px at 85% -80px, var(--bg-deep), transparent 70%),
+          var(--bg);
+        color: var(--ink);
+        font-family: "Zen Kaku Gothic New", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+        line-height: 1.6;
+      }
+      button { font-family: inherit; cursor: pointer; }
+      button, [role="button"] { min-height: 2.75rem; }
+
+      .wrap {
+        max-width: 880px;
+        margin: 0 auto;
+        padding: 20px 16px 48px;
+      }
+
+      /* ---------- Header ---------- */
+      header.top { padding: 10px 2px 4px; }
+      .file-no {
+        font-size: 0.78rem;
+        letter-spacing: 0.18em;
+        color: var(--ink-soft);
+        font-weight: 700;
+      }
+      h1 {
+        font-family: "Shippori Mincho B1", "Hiragino Mincho ProN", serif;
+        font-weight: 800;
+        font-size: clamp(1.7rem, 6vw, 2.5rem);
+        line-height: 1.25;
+        margin: 6px 0 8px;
+      }
+      .lead { color: var(--ink-soft); margin: 0 0 14px; font-size: 0.98rem; }
+      .lead strong { color: var(--ink); }
+
+      .howto {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 12px 16px;
+        box-shadow: var(--shadow);
+        margin-bottom: 18px;
+      }
+      .howto h2 {
+        font-size: 0.85rem;
+        letter-spacing: 0.12em;
+        margin: 0 0 6px;
+        color: var(--accent);
+      }
+      .howto ol { margin: 0; padding-left: 1.3em; font-size: 0.92rem; }
+      .howto li { margin: 2px 0; }
+
+      /* ---------- Progress ---------- */
+      .progress-head {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 12px;
+        margin: 4px 2px 8px;
+      }
+      .progress-head .label { font-weight: 900; font-size: 1.02rem; }
+      .progress-head .count { font-weight: 900; font-size: 1.02rem; }
+      .progress-head .count b { color: var(--accent); font-size: 1.35rem; }
+      .segments { display: flex; gap: 6px; margin-bottom: 20px; }
+      .segments span {
+        flex: 1;
+        height: 10px;
+        border-radius: 5px;
+        background: var(--line);
+        transition: background 0.3s ease;
+      }
+      .segments span.on { background: var(--accent); }
+
+      /* ---------- Clear banner ---------- */
+      .clear-banner {
+        display: none;
+        background: var(--card);
+        border: 2px solid var(--accent);
+        border-radius: 14px;
+        padding: 22px 18px 20px;
+        text-align: center;
+        box-shadow: var(--shadow);
+        margin-bottom: 22px;
+        position: relative;
+        overflow: hidden;
+      }
+      .clear-banner.show { display: block; }
+      .clear-banner .big-stamp {
+        display: inline-block;
+        border: 3px solid var(--stamp);
+        color: var(--stamp);
+        border-radius: 8px;
+        font-family: "Shippori Mincho B1", serif;
+        font-weight: 800;
+        font-size: 1.5rem;
+        letter-spacing: 0.2em;
+        padding: 4px 18px 4px 22px;
+        transform: rotate(-4deg);
+        margin-bottom: 10px;
+      }
+      .clear-banner.show .big-stamp { animation: stampIn 0.45s cubic-bezier(0.2, 2.2, 0.4, 1) both; }
+      .clear-banner h2 {
+        font-family: "Shippori Mincho B1", serif;
+        font-size: 1.45rem;
+        margin: 4px 0 6px;
+      }
+      .clear-banner p { color: var(--ink-soft); margin: 0 0 16px; font-size: 0.95rem; }
+
+      /* ---------- Buttons ---------- */
+      .btn-x {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 9px;
+        background: var(--x-bg);
+        color: var(--x-ink);
+        border: none;
+        border-radius: 999px;
+        font-weight: 900;
+        font-size: 1rem;
+        padding: 12px 26px;
+        min-height: 3.25rem;
+        text-decoration: none;
+        box-shadow: var(--shadow);
+      }
+      .btn-x svg { width: 18px; height: 18px; flex: none; }
+      .btn-x:active { transform: translateY(1px); }
+      .btn-ghost {
+        background: transparent;
+        color: var(--ink-soft);
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        font-weight: 700;
+        font-size: 0.9rem;
+        padding: 8px 18px;
+      }
+      .btn-ghost:active { transform: translateY(1px); }
+
+      /* ---------- Selection tray ---------- */
+      .tray {
+        position: sticky;
+        top: 8px;
+        z-index: 5;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        box-shadow: var(--shadow);
+        padding: 10px 14px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-bottom: 16px;
+      }
+      .tray .tray-label { font-weight: 900; font-size: 0.88rem; white-space: nowrap; }
+      .tray .tray-names { flex: 1; min-width: 140px; font-size: 0.95rem; }
+      .tray .tray-names .none { color: var(--ink-soft); font-size: 0.88rem; }
+      .tray .tray-names .nm {
+        display: inline-block;
+        background: var(--accent-soft);
+        color: var(--accent);
+        font-weight: 700;
+        border-radius: 6px;
+        padding: 1px 8px;
+        margin: 2px 3px 2px 0;
+        font-size: 0.88rem;
+      }
+      .tray button {
+        border: 1px solid var(--line);
+        background: transparent;
+        color: var(--ink-soft);
+        border-radius: 999px;
+        font-weight: 700;
+        font-size: 0.82rem;
+        padding: 4px 14px;
+        min-height: 2.25rem;
+      }
+      .tray button:disabled { opacity: 0.4; cursor: default; }
+
+      /* ---------- People chips ---------- */
+      section h2.sec {
+        font-family: "Shippori Mincho B1", serif;
+        font-size: 1.2rem;
+        margin: 22px 2px 10px;
+        padding-bottom: 6px;
+        border-bottom: 2px solid var(--ink);
+      }
+      .people {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 9px;
+      }
+      @media (min-width: 640px) {
+        .people { grid-template-columns: repeat(4, 1fr); }
+      }
+      @media (max-width: 380px) {
+        .people { grid-template-columns: repeat(2, 1fr); }
+      }
+      .chip {
+        background: var(--chip-bg);
+        border: 1.5px solid var(--chip-line);
+        border-radius: 10px;
+        color: var(--ink);
+        font-weight: 700;
+        font-size: 0.98rem;
+        padding: 10px 6px;
+        min-height: 3.1rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 5px;
+        transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .chip .mark {
+        width: 1.05em;
+        text-align: center;
+        font-weight: 900;
+        opacity: 0;
+        flex: none;
+      }
+      .chip[aria-pressed="true"] {
+        background: var(--ink);
+        border-color: var(--ink);
+        color: var(--bg);
+      }
+      .chip[aria-pressed="true"] .mark { opacity: 1; color: var(--accent); }
+      @media (prefers-color-scheme: dark) {
+        .chip[aria-pressed="true"] { color: #14161d; }
+        .chip[aria-pressed="true"] .mark { color: var(--accent); }
+      }
+      .chip:active { transform: scale(0.97); }
+
+      /* ---------- Groups ---------- */
+      .groups { display: grid; gap: 12px; }
+      @media (min-width: 700px) {
+        .groups { grid-template-columns: 1fr 1fr; }
+      }
+      .group-card {
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 16px 18px;
+        position: relative;
+        overflow: hidden;
+      }
+      .group-card.locked {
+        background: var(--card-locked);
+        border-style: dashed;
+      }
+      .group-card.open {
+        background: var(--card);
+        box-shadow: var(--shadow);
+      }
+      .group-card .g-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+      }
+      .group-card .g-name {
+        font-family: "Shippori Mincho B1", serif;
+        font-weight: 800;
+        font-size: 1.28rem;
+        margin: 0;
+      }
+      .group-card.locked .g-name {
+        color: var(--ink-soft);
+        letter-spacing: 0.3em;
+      }
+      .group-card .g-meta { color: var(--ink-soft); font-size: 0.88rem; margin-top: 4px; }
+      .group-card .g-members { margin-top: 8px; font-size: 0.95rem; }
+      .group-card .g-members span {
+        display: inline-block;
+        background: var(--accent-soft);
+        border-radius: 6px;
+        padding: 1px 9px;
+        margin: 2px 4px 2px 0;
+        font-weight: 700;
+        font-size: 0.88rem;
+      }
+      .stamp {
+        flex: none;
+        border: 2.5px solid var(--stamp);
+        color: var(--stamp);
+        border-radius: 6px;
+        font-family: "Shippori Mincho B1", serif;
+        font-weight: 800;
+        font-size: 0.92rem;
+        letter-spacing: 0.14em;
+        padding: 2px 9px 2px 12px;
+        transform: rotate(6deg);
+        opacity: 0.92;
+      }
+      .group-card.just .stamp { animation: stampIn 0.45s cubic-bezier(0.2, 2.2, 0.4, 1) both; }
+      .group-card.just { animation: cardGlow 0.9s ease both; }
+
+      @keyframes stampIn {
+        0% { transform: rotate(6deg) scale(2.4); opacity: 0; }
+        60% { transform: rotate(6deg) scale(0.92); opacity: 1; }
+        100% { transform: rotate(6deg) scale(1); opacity: 0.92; }
+      }
+      @keyframes cardGlow {
+        0% { box-shadow: 0 0 0 0 rgba(188, 53, 36, 0.45); }
+        100% { box-shadow: var(--shadow); }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .group-card.just .stamp, .clear-banner.show .big-stamp { animation: none; }
+        .group-card.just { animation: none; }
+        .chip:active, .btn-x:active { transform: none; }
+      }
+
+      /* ---------- Toast ---------- */
+      .toast {
+        position: fixed;
+        left: 50%;
+        bottom: calc(18px + env(safe-area-inset-bottom));
+        transform: translate(-50%, 24px);
+        background: var(--ink);
+        color: var(--bg);
+        font-weight: 900;
+        font-size: 1rem;
+        border-radius: 999px;
+        padding: 11px 24px;
+        box-shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.25s ease, transform 0.25s ease;
+        z-index: 20;
+        max-width: calc(100vw - 32px);
+        text-align: center;
+      }
+      .toast.show { opacity: 1; transform: translate(-50%, 0); }
+      .toast .t-name { color: #ffb4a6; }
+      @media (prefers-color-scheme: light) {
+        .toast .t-name { color: #ff9d8d; }
+      }
+
+      /* ---------- Footer ---------- */
+      footer.foot {
+        margin-top: 34px;
+        border-top: 1px solid var(--line);
+        padding-top: 20px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 14px;
+        text-align: center;
+      }
+      footer.foot .share-note { color: var(--ink-soft); font-size: 0.88rem; margin: 0; }
+      footer.foot .row { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="top">
+        <div class="file-no">CASE FILE — NAZOTOKI GROUPS</div>
+        <h1>関西謎解き団体名当てゲーム</h1>
+        <p class="lead">人物を選んで、ある団体のメンバーを<strong>ぴったり全員</strong>揃えると、その団体名が判明します。全6団体の判明を目指してください。</p>
+      </header>
+
+      <div class="howto">
+        <h2>遊び方</h2>
+        <ol>
+          <li>下の人物チップをタップして選ぶ（もう一度タップで解除）</li>
+          <li>未判明の団体のメンバーセットと選択が<strong>完全一致</strong>した瞬間、団体名が判明して選択は自動でクリアされます</li>
+          <li>余分な人を1人でも混ぜると判明しません。全6団体判明でクリア！</li>
+        </ol>
+      </div>
+
+      <div class="progress-head">
+        <span class="label">判明した団体</span>
+        <span class="count"><b id="count-num">0</b> / 6</span>
+      </div>
+      <div class="segments" id="segments" aria-hidden="true">
+        <span></span><span></span><span></span><span></span><span></span><span></span>
+      </div>
+
+      <div class="clear-banner" id="clear-banner" role="status">
+        <div class="big-stamp">全団体判明</div>
+        <h2>コンプリート！</h2>
+        <p>全6団体のメンバーを揃え切りました。お見事です。</p>
+        <button type="button" class="btn-x" id="share-clear">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.9 1.2h3.7l-8.1 9.3L24 22.8h-7.5l-5.9-7.7-6.7 7.7H.2l8.7-9.9L0 1.2h7.7l5.3 7 5.9-7zm-1.3 19.4h2L6.6 3.3H4.4l13.2 17.3z"/></svg>
+          Xにポストする
+        </button>
+      </div>
+
+      <div class="tray" aria-live="polite">
+        <span class="tray-label">選択中 <span id="tray-count">0</span>人</span>
+        <span class="tray-names" id="tray-names"><span class="none">まだ誰も選んでいません</span></span>
+        <button type="button" id="clear-sel" disabled>選択をクリア</button>
+      </div>
+
+      <section aria-label="人物一覧">
+        <h2 class="sec">人物を選ぶ</h2>
+        <div class="people" id="people"></div>
+      </section>
+
+      <section aria-label="団体リスト">
+        <h2 class="sec">団体リスト</h2>
+        <div class="groups" id="groups"></div>
+      </section>
+
+      <footer class="foot">
+        <p class="share-note" id="share-note">このゲームをXでシェアできます。</p>
+        <div class="row">
+          <button type="button" class="btn-x" id="share-normal">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.9 1.2h3.7l-8.1 9.3L24 22.8h-7.5l-5.9-7.7-6.7 7.7H.2l8.7-9.9L0 1.2h7.7l5.3 7 5.9-7zm-1.3 19.4h2L6.6 3.3H4.4l13.2 17.3z"/></svg>
+            Xにポストする
+          </button>
+          <button type="button" class="btn-ghost" id="reset">最初からやり直す</button>
+        </div>
+      </footer>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script>
+      var PEOPLE = [
+        "杉山翔馬", "シルクト", "とまと", "しるせす", "おいたく", "ねまき",
+        "キラキラ", "いっぺい", "真", "歩", "缶詰", "くっすん"
+      ];
+
+      var GROUPS = [
+        { name: "0001（ゼロイチ）", members: ["杉山翔馬", "シルクト", "とまと"] },
+        { name: "NAZONE", members: ["シルクト", "ねまき", "キラキラ"] },
+        { name: "はんなりどる", members: ["杉山翔馬", "しるせす", "おいたく"] },
+        { name: "ShareKOBE", members: ["いっぺい", "シルクト", "真", "歩", "缶詰", "くっすん"] },
+        { name: "謎解きタイムアタック", members: ["シルクト", "とまと"] },
+        { name: "すぎやまいっぺぃ", members: ["杉山翔馬", "いっぺい"] }
+      ];
+
+      // 表示順は読み込みのたびにシャッフルする（団体ごとに固まって並ばないように）
+      var displayOrder = PEOPLE.slice();
+      for (var s = displayOrder.length - 1; s > 0; s--) {
+        var j = Math.floor(Math.random() * (s + 1));
+        var tmp = displayOrder[s];
+        displayOrder[s] = displayOrder[j];
+        displayOrder[j] = tmp;
+      }
+
+      var selected = {};   // name -> true
+      var revealed = {};   // group index -> true
+      var revealedCount = 0;
+      var justRevealed = -1;
+      var toastTimer = null;
+
+      var peopleEl = document.getElementById("people");
+      var groupsEl = document.getElementById("groups");
+      var trayNamesEl = document.getElementById("tray-names");
+      var trayCountEl = document.getElementById("tray-count");
+      var clearSelBtn = document.getElementById("clear-sel");
+      var countNumEl = document.getElementById("count-num");
+      var segmentsEl = document.getElementById("segments");
+      var clearBannerEl = document.getElementById("clear-banner");
+      var toastEl = document.getElementById("toast");
+      var shareNoteEl = document.getElementById("share-note");
+
+      function selectedList() {
+        return displayOrder.filter(function (p) { return selected[p]; });
+      }
+
+      function sameSet(a, b) {
+        if (a.length !== b.length) return false;
+        var set = {};
+        a.forEach(function (x) { set[x] = true; });
+        return b.every(function (x) { return set[x]; });
+      }
+
+      function checkMatch() {
+        var sel = selectedList();
+        if (sel.length === 0) return;
+        for (var i = 0; i < GROUPS.length; i++) {
+          if (revealed[i]) continue;
+          if (sameSet(sel, GROUPS[i].members)) {
+            revealed[i] = true;
+            revealedCount++;
+            justRevealed = i;
+            selected = {};
+            showToast(GROUPS[i].name);
+            return;
+          }
+        }
+      }
+
+      function showToast(groupName) {
+        toastEl.innerHTML = "";
+        var t = document.createTextNode("団体判明！ ");
+        var s = document.createElement("span");
+        s.className = "t-name";
+        s.textContent = groupName;
+        toastEl.appendChild(t);
+        toastEl.appendChild(s);
+        toastEl.classList.add("show");
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { toastEl.classList.remove("show"); }, 2600);
+      }
+
+      function render() {
+        // People chips（シャッフル済みの表示順で並べる）
+        peopleEl.innerHTML = "";
+        displayOrder.forEach(function (p) {
+          var b = document.createElement("button");
+          b.type = "button";
+          b.className = "chip";
+          b.setAttribute("aria-pressed", selected[p] ? "true" : "false");
+          var mark = document.createElement("span");
+          mark.className = "mark";
+          mark.textContent = "✓";
+          var label = document.createElement("span");
+          label.textContent = p;
+          b.appendChild(mark);
+          b.appendChild(label);
+          b.addEventListener("click", function () {
+            if (selected[p]) { delete selected[p]; } else { selected[p] = true; }
+            checkMatch();
+            render();
+          });
+          peopleEl.appendChild(b);
+        });
+
+        // Tray
+        var sel = selectedList();
+        trayCountEl.textContent = sel.length;
+        clearSelBtn.disabled = sel.length === 0;
+        trayNamesEl.innerHTML = "";
+        if (sel.length === 0) {
+          var none = document.createElement("span");
+          none.className = "none";
+          none.textContent = "まだ誰も選んでいません";
+          trayNamesEl.appendChild(none);
+        } else {
+          sel.forEach(function (p) {
+            var s = document.createElement("span");
+            s.className = "nm";
+            s.textContent = p;
+            trayNamesEl.appendChild(s);
+          });
+        }
+
+        // Progress
+        countNumEl.textContent = revealedCount;
+        var segs = segmentsEl.children;
+        for (var i = 0; i < segs.length; i++) {
+          segs[i].className = i < revealedCount ? "on" : "";
+        }
+
+        // Groups
+        groupsEl.innerHTML = "";
+        GROUPS.forEach(function (g, idx) {
+          var card = document.createElement("div");
+          if (revealed[idx]) {
+            card.className = "group-card open" + (idx === justRevealed ? " just" : "");
+            var head = document.createElement("div");
+            head.className = "g-head";
+            var h = document.createElement("h3");
+            h.className = "g-name";
+            h.textContent = g.name;
+            var stamp = document.createElement("span");
+            stamp.className = "stamp";
+            stamp.textContent = "判明";
+            head.appendChild(h);
+            head.appendChild(stamp);
+            card.appendChild(head);
+            var mem = document.createElement("div");
+            mem.className = "g-members";
+            g.members.forEach(function (m) {
+              var s = document.createElement("span");
+              s.textContent = m;
+              mem.appendChild(s);
+            });
+            card.appendChild(mem);
+          } else {
+            card.className = "group-card locked";
+            var head2 = document.createElement("div");
+            head2.className = "g-head";
+            var h2 = document.createElement("h3");
+            h2.className = "g-name";
+            h2.textContent = "？？？";
+            head2.appendChild(h2);
+            card.appendChild(head2);
+            var meta = document.createElement("div");
+            meta.className = "g-meta";
+            meta.textContent = "メンバー " + g.members.length + "人";
+            card.appendChild(meta);
+          }
+          groupsEl.appendChild(card);
+        });
+        justRevealed = -1;
+
+        // Clear banner + share note
+        var cleared = revealedCount === GROUPS.length;
+        clearBannerEl.className = "clear-banner" + (cleared ? " show" : "");
+        shareNoteEl.textContent = cleared
+          ? "クリアの喜びをXでシェアしましょう。"
+          : (revealedCount > 0
+              ? "現在 " + revealedCount + " / " + GROUPS.length + " 団体が判明しています。"
+              : "このゲームをXでシェアできます。");
+      }
+
+      clearSelBtn.addEventListener("click", function () {
+        selected = {};
+        render();
+      });
+
+      document.getElementById("reset").addEventListener("click", function () {
+        selected = {};
+        revealed = {};
+        revealedCount = 0;
+        justRevealed = -1;
+        render();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+
+      /* ---------- X share ---------- */
+      var HASHTAGS = "\n#関西謎解き団体名当てゲーム";
+      var CLEAR_TEXT = "『関西謎解き団体名当てゲーム』全6団体コンプリート！ メンバーを揃えると団体名が出てくるゲーム、キミは全団体わかる？" + HASHTAGS;
+      function normalText() {
+        if (revealedCount === 0) {
+          return "「関西謎解き団体名当てゲーム」で遊んでるよ！ メンバーを揃えると団体名が出てくるゲーム、キミは全団体わかる？" + HASHTAGS;
+        }
+        return "「関西謎解き団体名当てゲーム」今" + revealedCount + "/" + GROUPS.length + "団体まで判明！ メンバーを揃えると団体名が出てくるゲーム、キミは全団体わかる？" + HASHTAGS;
+      }
+      function openShare(text) {
+        var url = "https://x.com/intent/tweet?text=" + encodeURIComponent(text) +
+                  "&url=" + encodeURIComponent(location.href);
+        window.open(url, "_blank", "noopener");
+      }
+      document.getElementById("share-clear").addEventListener("click", function () {
+        openShare(CLEAR_TEXT);
+      });
+      document.getElementById("share-normal").addEventListener("click", function () {
+        openShare(revealedCount === GROUPS.length ? CLEAR_TEXT : normalText());
+      });
+
+      render();
+    </script>
+  </body>
+</html>
